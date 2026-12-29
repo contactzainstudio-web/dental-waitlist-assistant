@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Environment variables — kabhi commit nahi karna
+.env
+.env.local
+.env.*.local
+
+# Build output
+.next/
+out/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Videos aur bari binary files repo mein nahi — alag se upload/share karo
+*.mp4
+*.mov

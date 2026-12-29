@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dental Cancellation &amp; Waitlist Assistant — Demo</title>
+<style>
+  :root{
+    --teal:#0B2B33; --teal2:#0E4A56; --accent:#128C7E; --orange:#F59E0B;
+    --red:#DC2626; --bg:#F2F7F8; --card:#FFFFFF; --text:#14313A; --muted:#5B7680;
+    --border:#DCE8EB; --green:#16A34A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;padding:22px 20px}
+  header h1{font-size:1.5rem;line-height:1.25}
+  header p{color:#BFE0E8;margin-top:6px;font-size:.95rem}
+  .demo-badge{display:inline-block;background:var(--orange);color:#3A2703;font-weight:700;
+    font-size:.75rem;padding:3px 10px;border-radius:999px;margin-bottom:10px;letter-spacing:.04em}
+  main{max-width:1200px;margin:0 auto;padding:18px 14px 40px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;
+    box-shadow:0 1px 4px rgba(11,43,51,.06)}
+  .stat .num{font-size:1.7rem;font-weight:800;color:var(--teal2)}
+  .stat .lbl{font-size:.82rem;color:var(--muted);margin-top:4px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;
+    box-shadow:0 1px 4px rgba(11,43,51,.06);margin-bottom:16px}
+  .panel h2{font-size:1.1rem;margin-bottom:4px;color:var(--teal)}
+  .panel .sub{font-size:.85rem;color:var(--muted);margin-bottom:14px}
+  .appt{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin-bottom:9px}
+  .appt .time{font-weight:800;color:var(--teal2);min-width:78px}
+  .appt .who{flex:1}
+  .appt .who b{display:block;font-size:.95rem}
+  .appt .who span{font-size:.82rem;color:var(--muted)}
+  .appt.cancelled{background:#FEF2F2;border-color:#FECACA}
+  .appt.refilled{background:#F0FDF4;border-color:#BBF7D0}
+  .tag{font-size:.7rem;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.03em;white-space:nowrap}
+  .tag.booked{background:#E0F2F1;color:var(--teal2)}
+  .tag.open{background:var(--red);color:#fff}
+  .tag.refilled{background:var(--green);color:#fff}
+  button{font:inherit;font-weight:700;border:none;border-radius:9px;padding:8px 14px;cursor:pointer}
+  button:active{transform:translateY(1px)}
+  .btn-cancel{background:#FFF7ED;color:#9A3412;border:1px solid #FED7AA}
+  .btn-cancel:hover{background:#FFEDD5}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#0E7568}
+  .btn-orange{background:var(--orange);color:#3A2703}
+  .btn-ghost{background:#fff;border:1px solid var(--border);color:var(--text)}
+  .btn-danger{background:var(--red);color:#fff}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .wait-row{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--border);
+    border-radius:10px;padding:11px 13px;margin-bottom:9px;align-items:center}
+  .wait-row b{font-size:.95rem}
+  .wait-row span{display:block;font-size:.82rem;color:var(--muted)}
+  .pill{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px}
+  .pill.high{background:#FEE2E2;color:#991B1B}
+  .pill.medium{background:#FEF3C7;color:#92400E}
+  .pill.low{background:#E0F2FE;color:#075985}
+  .pill.consent{background:#DCFCE7;color:#166534}
+  .pill.noconsent{background:#F3F4F6;color:#6B7280}
+  .match{border:2px solid var(--accent);border-radius:12px;padding:14px;margin-bottom:11px;background:#F6FBFA}
+  .match .head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .score{font-size:1.35rem;font-weight:800;color:var(--accent)}
+  .reasons{font-size:.85rem;color:var(--muted);margin:7px 0 11px;padding-left:17px}
+  .wa{background:#ECE5DD;border-radius:14px;padding:16px;margin:12px 0}
+  .wa .note{font-size:.78rem;font-weight:700;color:#92400E;background:#FEF3C7;border-radius:8px;
+    padding:7px 10px;margin-bottom:12px;text-align:center}
+  .bubble{background:#DCF8C6;border-radius:10px;padding:11px 13px;max-width:88%;margin-left:auto;
+    font-size:.92rem;line-height:1.5;box-shadow:0 1px 2px rgba(0,0,0,.12);white-space:pre-line}
+  .bubble.incoming{background:#fff;margin-left:0;margin-top:10px;max-width:55%}
+  .bubble .ticks{color:#34B7F1;font-size:.75rem;text-align:right}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .empty{color:var(--muted);font-size:.92rem;text-align:center;padding:20px 8px}
+  .log-item{font-size:.88rem;border-left:3px solid var(--accent);padding:7px 11px;margin-bottom:8px;background:#F6FBFA}
+  .log-item b{color:var(--teal2)}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  form label{font-size:.82rem;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+  form input,form select{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:9px;font:inherit}
+  form .full{grid-column:1/-1}
+  .check{display:flex;align-items:center;gap:8px;font-size:.9rem}
+  .check input{width:auto}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 16px 30px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <span class="demo-badge">MVP DEMO — SIMULATED DATA, NO REAL MESSAGES SENT</span>
+  <h1>SmileCare Dental — Cancellation &amp; Waitlist Assistant</h1>
+  <p>Appointment cancel ho to khali slot waitlist patient se bhar jata hai. Neeche koi bhi appointment cancel karke flow chala kar dekho.</p>
+</header>
+
+<main>
+  <section class="stats">
+    <div class="stat"><div class="num" id="statRecovered">0</div><div class="lbl">Slots Recovered</div></div>
+    <div class="stat"><div class="num" id="statRevenue">PKR 0</div><div class="lbl">Revenue Recovered</div></div>
+    <div class="stat"><div class="num" id="statAlerts">0</div><div class="lbl">WhatsApp Alerts (Simulated)</div></div>
+    <div class="stat"><div class="num" id="statConfirmed">0</div><div class="lbl">Patient Confirmations</div></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Aaj Ke Appointments</h2>
+      <p class="sub">Kisi appointment ko cancel karo, phir matches dekho.</p>
+      <div id="appointments"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Waitlist Patients</h2>
+      <p class="sub">Sirf consent walay patients ko alert jata hai.</p>
+      <div id="waitlist"></div>
+    </section>
+  </div>
+
+  <section class="panel hidden" id="matchPanel">
+    <h2>Slot Open Hai — Best Matches</h2>
+    <p class="sub" id="matchSub"></p>
+    <div id="matches"></div>
+  </section>
+
+  <section class="panel hidden" id="waPanel">
+    <h2>WhatsApp Alert Preview</h2>
+    <div class="wa">
+      <div class="note">SIMULATED — demo mein asal message nahi jata. Real product mein ye WhatsApp Business API se jayega.</div>
+      <div class="bubble" id="waBubble"></div>
+      <div class="bubble incoming hidden" id="waReply"></div>
+    </div>
+    <div class="actions" id="waActions"></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Naya Appointment Add Karo</h2>
+      <p class="sub">Front desk yahan se booking daal sakta hai.</p>
+      <form id="apptForm">
+        <div><label>Patient Name</label><input name="patient" required placeholder="e.g. Ali Raza"></div>
+        <div><label>Time</label><input name="time" required placeholder="e.g. 4:30 PM"></div>
+        <div><label>Treatment</label>
+          <select name="treatment">
+            <option>Cleaning</option><option>Checkup</option><option>Filling</option>
+            <option>Root Canal</option><option>Braces Adjustment</option><option>Whitening</option>
+            <option>Extraction</option><option>Crown Fitting</option>
+          </select></div>
+        <div><label>Doctor</label>
+          <select name="doctor"><option>Dr. Ahmed</option><option>Dr. Fatima</option><option>Dr. Bilal</option></select></div>
+        <div><label>Fee (PKR)</label><input name="fee" type="number" min="0" value="5000" required></div>
+        <div style="align-self:end"><button class="btn-primary" type="submit" style="width:100%">Add Appointment</button></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Waitlist Mein Patient Add Karo</h2>
+      <p class="sub">Consent lazmi hai, warna alert nahi jayega.</p>
+      <form id="waitForm">
+        <div><label>Patient Name</label><input name="name" required placeholder="e.g. Sara Khan"></div>
+        <div><label>Treatment Chahiye</label>
+          <select name="treatment">
+            <option>Cleaning</option><option>Checkup</option><option>Filling</option>
+            <option>Root Canal</option><option>Braces Adjustment</option><option>Whitening</option>
+            <option>Extraction</option><option>Crown Fitting</option>
+          </select></div>
+        <div><label>Urgency</label>
+          <select name="urgency"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+        <div><label>Preferred Time</label>
+          <select name="pref"><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Any</option></select></div>
+        <div class="full check"><input type="checkbox" name="consent" id="consentBox" checked>
+          <label for="consentBox" style="margin:0">Patient ne WhatsApp alert ki ijazat di hai (consent)</label></div>
+        <div class="full"><button class="btn-primary" type="submit" style="width:100%">Add to Waitlist</button></div>
+      </form>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Recovery Log</h2>
+    <p class="sub">Har recovered slot yahan record hota hai.</p>
+    <div id="log"><div class="empty">Abhi tak koi slot recover nahi hua. Upar se aik appointment cancel karke dekho.</div></div>
+    <div class="actions"><button class="btn-ghost" id="resetBtn">Demo Reset Karo</button></div>
+  </section>
+</main>
+
+<footer>Dental Cancellation &amp; Waitlist Assistant — MVP Demo by Muhammad Zain Azad (CSC-23F-173), SMIU. Pricing: PKR 8,000/month per clinic + PKR 12,000 setup.</footer>
+
+<script>
+"use strict";
+const INITIAL_APPOINTMENTS = [
+  {id:1, time:"9:00 AM",  patient:"Hassan Sheikh",  treatment:"Checkup",           doctor:"Dr. Ahmed",  fee:3000,  status:"booked"},
+  {id:2, time:"9:45 AM",  patient:"Maryam Tariq",   treatment:"Filling",           doctor:"Dr. Fatima", fee:6500,  status:"booked"},
+  {id:3, time:"10:30 AM", patient:"Usman Ghani",    treatment:"Cleaning",          doctor:"Dr. Ahmed",  fee:5000,  status:"booked"},
+  {id:4, time:"11:15 AM", patient:"Ayesha Noor",    treatment:"Braces Adjustment", doctor:"Dr. Bilal",  fee:4500,  status:"booked"},
+  {id:5, time:"12:00 PM", patient:"Bilal Aslam",    treatment:"Root Canal",        doctor:"Dr. Fatima", fee:15000, status:"booked"},
+  {id:6, time:"1:30 PM",  patient:"Zainab Ali",     treatment:"Whitening",         doctor:"Dr. Ahmed",  fee:12000, status:"booked"},
+  {id:7, time:"2:15 PM",  patient:"Hamza Iqbal",    treatment:"Extraction",        doctor:"Dr. Bilal",  fee:7000,  status:"booked"},
+  {id:8, time:"3:00 PM",  patient:"Iqra Shahid",    treatment:"Cleaning",          doctor:"Dr. Fatima", fee:5000,  status:"booked"},
+  {id:9, time:"4:00 PM",  patient:"Shahzaib Khan",  treatment:"Crown Fitting",     doctor:"Dr. Ahmed",  fee:18000, status:"booked"},
+  {id:10,time:"5:00 PM",  patient:"Noor Fatima",    treatment:"Checkup",           doctor:"Dr. Bilal",  fee:3000,  status:"booked"}
+];
+const INITIAL_WAITLIST = [
+  {id:1, name:"Fatima Zahra",  treatment:"Cleaning",          urgency:"High",   pref:"Morning",   consent:true,  waitingDays:6},
+  {id:2, name:"Ahmed Raza",    treatment:"Cleaning",          urgency:"Medium", pref:"Any",       consent:true,  waitingDays:3},
+  {id:3, name:"Khadija Bibi",  treatment:"Root Canal",        urgency:"High",   pref:"Afternoon", consent:true,  waitingDays:9},
+  {id:4, name:"Omar Farooq",   treatment:"Checkup",           urgency:"Low",    pref:"Evening",   consent:true,  waitingDays:2},
+  {id:5, name:"Hira Shah",     treatment:"Filling",           urgency:"Medium", pref:"Morning",   consent:true,  waitingDays:5},
+  {id:6, name:"Danish Ali",    treatment:"Whitening",         urgency:"Low",    pref:"Any",       consent:false, waitingDays:4},
+  {id:7, name:"Mahnoor Asif",  treatment:"Braces Adjustment", urgency:"Medium", pref:"Afternoon", consent:true,  waitingDays:7},
+  {id:8, name:"Taimoor Shah",  treatment:"Extraction",        urgency:"High",   pref:"Any",       consent:true,  waitingDays:8},
+  {id:9, name:"Anum Fatima",   treatment:"Crown Fitting",     urgency:"Medium", pref:"Evening",   consent:true,  waitingDays:4}
+];
+
+let appointments, waitlist, stats, log, openSlot, alertedPatient, nextApptId, nextWaitId;
+
+function resetDemo(){
+  appointments = JSON.parse(JSON.stringify(INITIAL_APPOINTMENTS));
+  waitlist = JSON.parse(JSON.stringify(INITIAL_WAITLIST));
+  stats = {recovered:0, revenue:0, alerts:0, confirmed:0};
+  log = []; openSlot = null; alertedPatient = null;
+  nextApptId = 11; nextWaitId = 10;
+  document.getElementById("matchPanel").classList.add("hidden");
+  document.getElementById("waPanel").classList.add("hidden");
+  render();
+}
+
+function slotPeriod(time){
+  const m = time.match(/(\d+):\d+\s*(AM|PM)/i);
+  if(!m) return "Any";
+  let h = parseInt(m[1],10);
+  if(m[2].toUpperCase()==="PM" && h!==12) h+=12;
+  if(m[2].toUpperCase()==="AM" && h===12) h=0;
+  if(h<12) return "Morning";
+  if(h<17) return "Afternoon";
+  return "Evening";
+}
+
+function matchScore(patient, appt){
+  let score = 40; const reasons = ["Consent diya hua hai"];
+  if(patient.treatment === appt.treatment){ score += 30; reasons.push("Treatment bilkul match: " + appt.treatment); }
+  else reasons.push("Treatment mukhtalif hai (" + patient.treatment + ")");
+  const period = slotPeriod(appt.time);
+  if(patient.pref === "Any" || patient.pref === period){ score += 15; reasons.push("Preferred time match: " + patient.pref); }
+  if(patient.urgency === "High"){ score += 10; reasons.push("High urgency patient"); }
+  else if(patient.urgency === "Medium"){ score += 5; reasons.push("Medium urgency"); }
+  if(patient.waitingDays >= 5){ score += 5; reasons.push(patient.waitingDays + " din se wait kar raha/rahi hai"); }
+  return {score: Math.min(score, 98), reasons};
+}
+
+function rankedMatches(appt){
+  return waitlist.filter(p => p.consent)
+    .map(p => ({patient:p, ...matchScore(p, appt)}))
+    .sort((a,b) => b.score - a.score)
+    .slice(0,3);
+}
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function render(){
+  document.getElementById("statRecovered").textContent = stats.recovered;
+  document.getElementById("statRevenue").textContent = "PKR " + stats.revenue.toLocaleString("en-PK");
+  document.getElementById("statAlerts").textContent = stats.alerts;
+  document.getElementById("statConfirmed").textContent = stats.confirmed;
+
+  document.getElementById("appointments").innerHTML = appointments.map(a => {
+    let tag, btn = "";
+    if(a.status === "booked"){
+      tag = '<span class="tag booked">BOOKED</span>';
+      btn = '<button class="btn-cancel" onclick="cancelAppt(' + a.id + ')">Cancel</button>';
+    } else if(a.status === "open"){
+      tag = '<span class="tag open">OPEN SLOT</span>';
+    } else {
+      tag = '<span class="tag refilled">REFILLED</span>';
+    }
+    const cls = a.status === "open" ? "cancelled" : (a.status === "refilled" ? "refilled" : "");
+    return '<div class="appt ' + cls + '"><div class="time">' + esc(a.time) + '</div>' +
+      '<div class="who"><b>' + esc(a.patient) + '</b><span>' + esc(a.treatment) + ' • ' + esc(a.doctor) +
+      ' • PKR ' + a.fee.toLocaleString("en-PK") + '</span></div>' + tag + btn + '</div>';
+  }).join("");
+
+  document.getElementById("waitlist").innerHTML = waitlist.length ? waitlist.map(p =>
+    '<div class="wait-row"><div><b>' + esc(p.name) + '</b><span>' + esc(p.treatment) +
+    ' • ' + esc(p.pref) + ' • ' + p.waitingDays + ' din se wait</span></div>' +
+    '<div style="text-align:right"><span class="pill ' + p.urgency.toLowerCase() + '">' + p.urgency + '</span> ' +
+    (p.consent ? '<span class="pill consent">Consent ✓</span>' : '<span class="pill noconsent">No Consent</span>') +
+    '</div></div>').join("")
+    : '<div class="empty">Waitlist khali hai.</div>';
+
+  document.getElementById("log").innerHTML = log.length ? log.map(l =>
+    '<div class="log-item">' + l + '</div>').join("")
+    : '<div class="empty">Abhi tak koi slot recover nahi hua. Upar se aik appointment cancel karke dekho.</div>';
+}
+
+function cancelAppt(id){
+  const appt = appointments.find(a => a.id === id);
+  if(!appt || appt.status !== "booked") return;
+  appt.status = "open";
+  openSlot = appt; alertedPatient = null;
+  document.getElementById("waPanel").classList.add("hidden");
+  const matches = rankedMatches(appt);
+  document.getElementById("matchSub").textContent =
+    appt.time + " wala " + appt.treatment + " slot (" + appt.doctor + ") khali hai. " +
+    "Consent walay waitlist patients mein se best matches:";
+  document.getElementById("matches").innerHTML = matches.length ? matches.map(m =>
+    '<div class="match"><div class="head"><b>' + esc(m.patient.name) + '</b>' +
+    '<span class="score">' + m.score + '% match</span></div>' +
+    '<ul class="reasons">' + m.reasons.map(r => "<li>" + esc(r) + "</li>").join("") + '</ul>' +
+    '<button class="btn-primary" onclick="sendAlert(' + m.patient.id + ')">WhatsApp Alert Bhejo (Simulated)</button></div>'
+  ).join("") : '<div class="empty">Consent wala koi patient waitlist mein nahi hai.</div>';
+  document.getElementById("matchPanel").classList.remove("hidden");
+  render();
+  document.getElementById("matchPanel").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function sendAlert(patientId){
+  if(!openSlot) return;
+  const patient = waitlist.find(p => p.id === patientId);
+  if(!patient) return;
+  alertedPatient = patient;
+  stats.alerts++;
+  const msg = "Assalam-o-Alaikum " + patient.name + "! SmileCare Dental se aik slot khali hua hai: " +
+    "aaj " + openSlot.time + " par " + openSlot.treatment + " (" + openSlot.doctor + "). " +
+    "Agar aap aa sakte hain to YES likh kar reply karein, warna NO likh dein. Shukriya!";
+  document.getElementById("waBubble").innerHTML = esc(msg) + '<div class="ticks">✓✓ simulated</div>';
+  const reply = document.getElementById("waReply");
+  reply.classList.add("hidden"); reply.textContent = "";
+  document.getElementById("waActions").innerHTML =
+    '<button class="btn-orange" onclick="patientReply(true)">Simulate: Patient ne YES kaha</button>' +
+    '<button class="btn-ghost" onclick="patientReply(false)">Simulate: Patient ne NO kaha</button>';
+  document.getElementById("waPanel").classList.remove("hidden");
+  render();
+  document.getElementById("waPanel").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function patientReply(yes){
+  if(!openSlot || !alertedPatient) return;
+  const reply = document.getElementById("waReply");
+  reply.textContent = yes ? "YES, main aa jaunga/jaungi. Shukriya!" : "NO, aaj nahi aa sakta/sakti.";
+  reply.classList.remove("hidden");
+  if(yes){
+    stats.confirmed++;
+    document.getElementById("waActions").innerHTML =
+      '<button class="btn-primary" onclick="approveRefill()">Front Desk: Approve Karo, Slot Bhar Do</button>';
+  } else {
+    log.unshift("<b>" + esc(alertedPatient.name) + "</b> ne " + esc(openSlot.time) +
+      " wala slot decline kar diya. Doosray match ko alert bhejo.");
+    document.getElementById("waActions").innerHTML =
+      '<span style="align-self:center;color:var(--muted)">Patient ne mana kar diya. Upar matches mein se aglay patient ko alert bhejo.</span>';
+    alertedPatient = null;
+  }
+  render();
+}
+
+function approveRefill(){
+  if(!openSlot || !alertedPatient) return;
+  const slot = openSlot, patient = alertedPatient;
+  slot.patient = patient.name;
+  slot.status = "refilled";
+  waitlist = waitlist.filter(p => p.id !== patient.id);
+  stats.recovered++;
+  stats.revenue += slot.fee;
+  log.unshift("<b>" + esc(slot.time) + "</b> wala " + esc(slot.treatment) + " slot <b>" +
+    esc(patient.name) + "</b> se bhar gaya (" + esc(slot.doctor) + "). Revenue recovered: <b>PKR " +
+    slot.fee.toLocaleString("en-PK") + "</b>.");
+  openSlot = null; alertedPatient = null;
+  document.getElementById("matchPanel").classList.add("hidden");
+  document.getElementById("waPanel").classList.add("hidden");
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+document.getElementById("apptForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  appointments.push({id:nextApptId++, time:f.get("time"), patient:f.get("patient"),
+    treatment:f.get("treatment"), doctor:f.get("doctor"),
+    fee:parseInt(f.get("fee"),10) || 0, status:"booked"});
+  e.target.reset();
+  render();
+});
+
+document.getElementById("waitForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  waitlist.push({id:nextWaitId++, name:f.get("name"), treatment:f.get("treatment"),
+    urgency:f.get("urgency"), pref:f.get("pref"),
+    consent: document.getElementById("consentBox").checked, waitingDays:0});
+  e.target.reset();
+  document.getElementById("consentBox").checked = true;
+  render();
+});
+
+document.getElementById("resetBtn").addEventListener("click", resetDemo);
+resetDemo();
+</script>
+</body>
+</html>
